@@ -54,9 +54,9 @@ It exchanges data with systems, either as a standalone, interactive console appl
 
 ## Getting Started
 1. Download a RAPTOR release and unzip it.
-2. Set up Java Runtime Environment 21 or newer, either
+2. Set up Java Runtime Environment 25 or newer, either
    - Run the `download-java` shell script or the `download-java.cmd` script.
-   - Download Java manually (e.g. from [Azul Zulu](https://www.azul.com/downloads/?version=java-21-lts&package=jre#zulu)) extract it to a `java` dir:
+   - Download Java manually (e.g. from [Azul Zulu](https://www.azul.com/downloads/?version=java-25-lts&package=jre#zulu)) extract it to a `java` dir:
      ```
      ├── java
      │   ├── bin

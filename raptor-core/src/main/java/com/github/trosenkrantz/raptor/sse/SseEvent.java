@@ -13,28 +13,30 @@ import java.util.Optional;
  * Line feeds are preserved by splitting the payload into multiple {@code data:} fields, which SSE clients join back together with line feeds.</p>
  *
  * <p>ID and event fields must be valid UTF-8 and cannot contain carriage return, line feed, or NUL.</p>
+ *
+ * <p>Null {@code id} and {@code event} values represent absent fields.</p>
  */
 final class SseEvent {
-    private final Optional<String> id;
-    private final Optional<String> event;
+    private final String id;
+    private final String event;
     private final byte[] data;
 
-    SseEvent(Optional<String> id, Optional<String> event, byte[] data) {
+    SseEvent(String id, String event, byte[] data) {
         this.id = id;
         this.event = event;
         this.data = data;
     }
 
     SseEvent(byte[] data) {
-        this(Optional.empty(), Optional.empty(), data);
+        this(null, null, data);
     }
 
     Optional<String> id() {
-        return id;
+        return Optional.ofNullable(id);
     }
 
     Optional<String> event() {
-        return event;
+        return Optional.ofNullable(event);
     }
 
     byte[] data() {
@@ -42,25 +44,25 @@ final class SseEvent {
     }
 
     static String format(byte[] data) {
-        return format(data, Optional.empty(), Optional.empty());
+        return format(data, null, null);
     }
 
     /**
      * Formats a payload as a complete SSE event, including the terminating blank line.
      *
      * @param data  bytes to send
-     * @param id    optional event id
-     * @param event optional event type
+     * @param id    event id, or {@code null} if absent
+     * @param event event type, or {@code null} if absent
      * @return the event encoded as UTF-8 text
      * @throws IllegalArgumentException if any field cannot be represented as an SSE field
      */
-    static String format(byte[] data, Optional<String> id, Optional<String> event) {
+    static String format(byte[] data, String id, String event) {
         String text = decodeUtf8(data);
         if (text.indexOf('\r') >= 0) throw new IllegalArgumentException("Carriage return cannot be sent in a Server-Sent Event.");
 
         StringBuilder formatted = new StringBuilder();
-        if (id.isPresent()) formatted.append("id: ").append(validateField("id", id.get())).append('\n');
-        if (event.isPresent()) formatted.append("event: ").append(validateField("event", event.get())).append('\n');
+        if (id != null) formatted.append("id: ").append(validateField("id", id)).append('\n');
+        if (event != null) formatted.append("event: ").append(validateField("event", event)).append('\n');
         for (String line : text.split("\n", -1)) {
             formatted.append("data: ").append(line).append('\n');
         }

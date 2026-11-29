@@ -43,7 +43,7 @@ class SseServerTest {
             Assertions.assertEquals(1, server.getSubscriberCount(), "Client did not subscribe.");
 
             server.send(SseEvent.format("Hello, World!".getBytes(StandardCharsets.UTF_8)));
-            server.send(SseEvent.format("a\nb".getBytes(StandardCharsets.UTF_8), Optional.of("42"), Optional.of("update")));
+            server.send(SseEvent.format("a\nb".getBytes(StandardCharsets.UTF_8), "42", "update"));
 
             SseEvent first = receivedEvents.poll(5, TimeUnit.SECONDS);
             Assertions.assertNotNull(first);
