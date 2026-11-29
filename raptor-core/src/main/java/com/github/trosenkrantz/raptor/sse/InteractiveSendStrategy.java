@@ -10,7 +10,6 @@ import com.github.trosenkrantz.raptor.logging.CaptureLogger;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -38,8 +37,8 @@ class InteractiveSendStrategy implements SseSendStrategy {
                     String idAnswer = ConsoleIo.askForString("Event id to send (type enter for absent)");
                     String eventAnswer = ConsoleIo.askForString("Event event to send (type enter for absent)");
                     byte[] data = BytesFormatter.raptorEncodingToBytes(dataAnswer, commandSubstitutionTimeout);
-                    Optional<String> id = decodeOptionalField("id", idAnswer);
-                    Optional<String> event = decodeOptionalField("event", eventAnswer);
+                    String id = decodeFieldOrNull("id", idAnswer);
+                    String event = decodeFieldOrNull("event", eventAnswer);
                     try {
                         server.send(SseEvent.format(data, id, event));
                     } catch (IllegalArgumentException e) {
@@ -47,8 +46,8 @@ class InteractiveSendStrategy implements SseSendStrategy {
                         continue; // Reprompt instead of sending an invalid event
                     }
                     Map<String, String> metadata = new HashMap<>();
-                    id.ifPresent(value -> metadata.put("id", value));
-                    event.ifPresent(value -> metadata.put("event", value));
+                    if (id != null) metadata.put("id", id);
+                    if (event != null) metadata.put("event", event);
                     CaptureLogger.sent(data, metadata);
                 }
             } catch (UserAbortedException ignore) {
@@ -60,8 +59,8 @@ class InteractiveSendStrategy implements SseSendStrategy {
         });
     }
 
-    private Optional<String> decodeOptionalField(String name, String answer) {
-        if (answer.isEmpty()) return Optional.empty();
-        return Optional.of(SseEvent.decodeField(name, BytesFormatter.raptorEncodingToBytes(answer, commandSubstitutionTimeout)));
+    private String decodeFieldOrNull(String name, String answer) {
+        if (answer.isEmpty()) return null;
+        return SseEvent.decodeField(name, BytesFormatter.raptorEncodingToBytes(answer, commandSubstitutionTimeout));
     }
 }

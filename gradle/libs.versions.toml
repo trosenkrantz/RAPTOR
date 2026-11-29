@@ -1,11 +1,11 @@
 [versions]
-jackson-tools = "3.1.1"
+jackson-tools = "3.3.0"
 slf4j = "2.0.6"
 
 [libraries]
 jackson-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson-tools" }
 jackson-core = { group = "tools.jackson.core", name = "jackson-core", version.ref = "jackson-tools" }
-jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations", version = "2.21" } # The Jackson team decided to keep jackson-annotations under com.fasterxml and 2.x for tools.jackson and 3.x
+jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations", version = "2.23" } # The Jackson team decided to keep jackson-annotations under com.fasterxml and 2.x for tools.jackson and 3.x
 snmp4j = { group = "org.snmp4j", name = "snmp4j", version = "3.8.2" }
 jserialcomm = { group = "com.fazecast", name = "jSerialComm", version = "2.11.0" }
 javawebsocket = { group = "org.java-websocket", name = "Java-WebSocket", version = "1.5.7" }

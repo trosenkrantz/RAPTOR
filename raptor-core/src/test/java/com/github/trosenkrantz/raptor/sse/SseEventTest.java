@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 
 class SseEventTest {
     @Test
@@ -56,7 +55,7 @@ class SseEventTest {
     void formatsIdAndEventFields() {
         Assertions.assertEquals(
                 "id: 42\nevent: update\ndata: Hello\n\n",
-                SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), Optional.of("42"), Optional.of("update"))
+                SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), "42", "update")
         );
     }
 
@@ -64,7 +63,7 @@ class SseEventTest {
     void rejectsLineFeedInId() {
         Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), Optional.of("42\n43"), Optional.of("update"))
+                () -> SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), "42\n43", "update")
         );
     }
 
@@ -72,7 +71,7 @@ class SseEventTest {
     void rejectsNulInEvent() {
         Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), Optional.of("42"), Optional.of("update\0"))
+                () -> SseEvent.format("Hello".getBytes(StandardCharsets.UTF_8), "42", "update\0")
         );
     }
 }
