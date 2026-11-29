@@ -1,20 +1,28 @@
 #!/bin/sh
+set -eu
 
-BASE_DIR=$(dirname "$0")
+BASE_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd) || exit 1
 JAVA_DIR="$BASE_DIR/java"
-ZULU_VERSION="21.0.10"
-ZULU_BUILD="21.48.17-ca"
+ZULU_VERSION="25.0.5.1"
+ZULU_BUILD="25.38.201-ca"
 ZULU_BASE_URL="https://cdn.azul.com/zulu/bin"
 
-if [ -x "$JAVA_DIR" ]; then
+if [ -x "$JAVA_DIR/bin/java" ]; then
     echo "Java already present."
     exit 0
 fi
 
+for required_command in curl awk sha256sum; do
+    if ! command -v "$required_command" > /dev/null 2>&1; then
+        echo "ERROR: Required command '$required_command' not found."
+        exit 1
+    fi
+done
+
 OS="$(uname -s)"
 case "$OS" in
     Linux*)               OS="linux" ;;
-    Darwin*)              OS="macos" ;;
+    Darwin*)              OS="macosx" ;;
     CYGWIN*|MSYS*|MINGW*) OS="win" ;;
     *)                    echo "Unsupported OS: $OS"; exit 1 ;;
 esac
@@ -28,25 +36,33 @@ esac
 
 if [ "$OS" = "win" ]; then
     EXT="zip"
+    required_command="unzip"
 else
     EXT="tar.gz"
+    required_command="tar"
+fi
+
+if ! command -v "$required_command" > /dev/null 2>&1; then
+    echo "ERROR: Required command '$required_command' not found."
+    exit 1
 fi
 
 BASE_FILENAME="zulu${ZULU_BUILD}-jre${ZULU_VERSION}-${OS}_${ARCH}"
 FILENAME="${BASE_FILENAME}.${EXT}"
 URL="$ZULU_BASE_URL/$FILENAME"
 TMP_FILE="$BASE_DIR/$FILENAME"
+trap 'rm -f "$TMP_FILE"' EXIT
 
 echo "Downloading $FILENAME."
 curl -fL -o "$TMP_FILE" "$URL"
 
 case "${OS}_${ARCH}" in
-    linux_x64)      EXPECTED_SHA256="26ea2828c3111f2bfd3163b2f5dbd4d2429d7fdedf0a4b89d3065603c994dc50" ;;
-    linux_aarch64)  EXPECTED_SHA256="62bfdbeb4e4bd69329d450e433222521dbde6aefd14c2a0a43055cc16d5aeed9" ;;
-    macos_x64)      EXPECTED_SHA256="0dc3de9c4de5fe732a09bafe2103687c365c904ab9542043e89c829dd49e9e28" ;;
-    macos_aarch64)  EXPECTED_SHA256="7c29d3232a163c366af3fda303bd54ffda22f41c16ba4c87f19b6adb91b1d232" ;;
-    win_x64)        EXPECTED_SHA256="82b99c1cc9d0a8b4d6307a8ee38ae156acc63931b20263f159ec1909307e7ce9" ;;
-    *)              echo "No checksum configured for this platform"; exit 1 ;;
+    linux_x64)        EXPECTED_SHA256="12277af4957cd249dc7aa50017ddde967a826fa48971b2411752fefe48e5ca8b" ;;
+    linux_aarch64)    EXPECTED_SHA256="164c7293bc17dcd21e56f84778cacfe57501a66c7ad3265b7f9f36c4cd9ec1e0" ;;
+    macosx_x64)       EXPECTED_SHA256="f108d12af15002038c45b892a3615580b946deba911f57346fa66e15160e7f18" ;;
+    macosx_aarch64)   EXPECTED_SHA256="fd5472b22068508afa656ac46da8ea984e180500882dfab8f9fe6253a2acd70e" ;;
+    win_x64)          EXPECTED_SHA256="6c2c84c1541ea2db58bf15387454b21911505ede8d02cfcb7afba2de680ae379" ;;
+    *)                echo "No checksum configured for this platform"; exit 1 ;;
 esac
 
 ACTUAL_SHA256="$(sha256sum "$TMP_FILE" | awk '{print $1}')"
@@ -64,8 +80,6 @@ else
 fi
 
 # Rename the newly created dir
-mv "$BASE_FILENAME" "$JAVA_DIR"
-
-rm "$TMP_FILE"
+mv "$BASE_DIR/$BASE_FILENAME" "$JAVA_DIR"
 
 echo "Java set up."

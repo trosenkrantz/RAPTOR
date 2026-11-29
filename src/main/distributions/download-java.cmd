@@ -3,10 +3,10 @@ setlocal
 
 set "BASE_DIR=%~dp0"
 set "JAVA_DIR=%BASE_DIR%java"
-set "ZULU_VERSION=21.0.10"
-set "ZULU_BUILD=21.48.17-ca"
+set "ZULU_VERSION=25.0.5.1"
+set "ZULU_BUILD=25.38.201-ca"
 set "ZULU_BASE_URL=https://cdn.azul.com/zulu/bin"
-set "EXPECTED_SHA256=82b99c1cc9d0a8b4d6307a8ee38ae156acc63931b20263f159ec1909307e7ce9"
+set "EXPECTED_SHA256=6c2c84c1541ea2db58bf15387454b21911505ede8d02cfcb7afba2de680ae379"
 
 if exist "%JAVA_DIR%" (
     echo Java already present.

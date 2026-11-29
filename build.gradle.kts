@@ -7,7 +7,7 @@ val distributionsDir: Provider<Directory> = layout.buildDirectory.dir("distribut
 val runtimesDir: Provider<Directory> = layout.buildDirectory.dir("runtimes")
 
 allprojects {
-    version = "2.2.0"
+    version = "2.3.0"
 
     repositories {
         mavenCentral()
@@ -16,7 +16,7 @@ allprojects {
     plugins.withType<JavaBasePlugin> {
         extensions.configure<JavaPluginExtension> {
             toolchain {
-                languageVersion.set(JavaLanguageVersion.of(21))
+                languageVersion.set(JavaLanguageVersion.of(25))
                 vendor.set(JvmVendorSpec.AZUL)
             }
         }
@@ -77,7 +77,7 @@ val distributeFiles = tasks.register<Copy>("distributeFiles") {
     into(distributionsDir)
 }
 
-val distributeRuntime = tasks.register<Copy>("distributeRuntime") {
+val distributeRuntime = tasks.register<Sync>("distributeRuntime") {
     from(runtimeConfig)
     into(layout.buildDirectory.dir("distributions/libs"))
 }
